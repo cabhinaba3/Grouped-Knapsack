@@ -1,30 +1,30 @@
 #ifndef GKA_SRC_DISTRIBUTION_FLAGS_H_
 #define GKA_SRC_DISTRIBUTION_FLAGS_H_
 
-#include <boost/program_options.hpp>
-#include <string>
-
+#include "cli.h"
 #include "data_generate.h"
+#include "error.h"
 
 // Shared "--{v,w,u}-dist/-mean/-stddev" flag wiring for the three randomly
 // drawn instance fields, used by both gka_dantzig and gka_experiments so the
-// flag registration, help text and error-prefixing are written once instead
-// of once per binary.
-namespace gka {
+// flag registration, help text and error-prefixing are written once instead of
+// once per binary.
 
-// Registers all nine flags (three each for v, w, u) against the three
-// dist-name strings and FieldSpecs.
-void AddDistributionFlags(boost::program_options::options_description& desc,
-                          std::string& v_dist_name, FieldSpec& v_spec, std::string& w_dist_name,
-                          FieldSpec& w_spec, std::string& u_dist_name, FieldSpec& u_spec);
+// The --{v,w,u}-dist values as typed.
+struct gka_dist_names {
+  const char* v;
+  const char* w;
+  const char* u;
+};
 
-// Parses all three dist-name strings (collected by AddDistributionFlags)
-// into their FieldSpec::dist once cli::Parse has succeeded, prefixing the
-// owning flag on failure.
-void ResolveDistributionFlags(const std::string& v_dist_name, FieldSpec& v_spec,
-                              const std::string& w_dist_name, FieldSpec& w_spec,
-                              const std::string& u_dist_name, FieldSpec& u_spec);
+// Registers all nine flags (three each for v, w, u) against the name strings
+// and the specs in opts.
+void gka_add_distribution_flags(struct gka_option_list* list, struct gka_dist_names* names,
+                                struct gka_generate_options* opts);
 
-}  // namespace gka
+// Parses the three names into their gka_field_spec.dist once gka_cli_parse has
+// succeeded, prefixing the owning flag on failure.
+int gka_resolve_distribution_flags(const struct gka_dist_names* names,
+                                   struct gka_generate_options* opts, struct gka_error* err);
 
 #endif  // GKA_SRC_DISTRIBUTION_FLAGS_H_

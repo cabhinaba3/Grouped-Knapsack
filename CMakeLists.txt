@@ -23,10 +23,13 @@ set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 find_library(MATH_LIBRARY m)
 
-# The modules ported to C so far; both programs follow.
+# Instance generation, the two algorithms, the experiment harness, the CLI
+# parser and the parallel-for. gka_experiments is ported next.
 add_library(gka_core STATIC
+    src/cli.c
     src/dantzig.c
     src/data_generate.c
+    src/distribution_flags.c
     src/grouped.c
     src/harness.c
     src/parallel.c
@@ -39,3 +42,6 @@ target_link_libraries(gka_core PUBLIC Threads::Threads)
 if(MATH_LIBRARY)
     target_link_libraries(gka_core PUBLIC ${MATH_LIBRARY})
 endif()
+
+add_executable(gka_dantzig src/main.c)
+target_link_libraries(gka_dantzig PRIVATE gka_core)
