@@ -19,16 +19,23 @@ if(CMAKE_C_COMPILER_ID MATCHES "Clang")
     add_compile_options(-ffp-contract=on)
 endif()
 
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
 find_library(MATH_LIBRARY m)
 
-# The modules ported to C so far; the harness and both programs follow.
+# The modules ported to C so far; both programs follow.
 add_library(gka_core STATIC
     src/dantzig.c
     src/data_generate.c
     src/grouped.c
+    src/harness.c
+    src/parallel.c
     src/rng.c
 )
 target_include_directories(gka_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+# Strict C11 hides POSIX (threads, clocks, popen) unless asked for.
+target_compile_definitions(gka_core PUBLIC _POSIX_C_SOURCE=200809L _DARWIN_C_SOURCE)
+target_link_libraries(gka_core PUBLIC Threads::Threads)
 if(MATH_LIBRARY)
     target_link_libraries(gka_core PUBLIC ${MATH_LIBRARY})
 endif()
