@@ -141,6 +141,7 @@ int main(int argc, char** argv) {
   printf("%-8s%-14s%-14s%-16s%-16s%-12s%-6s%-12s%-12s\n", "n", "C", "F_total", "V*(dantzig)",
          "V^gp(grouped)", "E=V*-V^gp", "m", "avg_z", "time_ms");
 
+  gka_warm_up_cpu();
   int ret = 0;
   for (int start = 0; start < nr_counts;) {
     const int nr = nr_counts - start < chunk ? nr_counts - start : chunk;

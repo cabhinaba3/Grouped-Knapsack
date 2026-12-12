@@ -405,6 +405,7 @@ static int create_directories(const char* path, struct gka_error* err) {
 static int run(const struct config* cfg, const int* counts, size_t nr_counts,
                struct gka_error* err) {
   struct sweep_series sweep;
+  gka_warm_up_cpu();
   int ret = run_runtime_and_error(cfg, counts, nr_counts, &sweep, err);
   if (ret == 0) plot_sweep(&sweep, cfg->outdir);
   sweep_series_free(&sweep);

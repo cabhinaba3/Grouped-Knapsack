@@ -43,6 +43,11 @@ int gka_resolve_delta(const struct gka_instance* inst, double rel_delta, int nr_
 int gka_solve_both(const struct gka_instance* inst, double delta, struct gka_solve_outcome* res,
                    struct gka_error* err);
 
+// Keeps the CPU busy for a moment, so it is at full speed before the first
+// timed solve. This program starts so quickly that the small instances would
+// otherwise be timed on a core that is still ramping up.
+void gka_warm_up_cpu(void);
+
 // Wall-clock milliseconds for the same two solves, measured separately and
 // leaving the solutions in `res`. Timing only means something on an
 // otherwise idle core, so this must be called from a single thread while no

@@ -26,6 +26,16 @@ static double elapsed_ms(struct timespec a, struct timespec b) {
   return (double)(b.tv_sec - a.tv_sec) * 1e3 + (double)(b.tv_nsec - a.tv_nsec) / 1e6;
 }
 
+#define WARM_UP_MS 200.0
+
+void gka_warm_up_cpu(void) {
+  const struct timespec start = clock_now();
+  volatile double sink = 0.0;
+  do {
+    for (int i = 0; i < 100000; ++i) sink = sink + i;
+  } while (elapsed_ms(start, clock_now()) < WARM_UP_MS);
+}
+
 void gka_solve_outcome_free(struct gka_solve_outcome* res) {
   free(res->z_dantzig);
   free(res->z_grouped);
