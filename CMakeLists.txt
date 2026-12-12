@@ -23,8 +23,8 @@ set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 find_library(MATH_LIBRARY m)
 
-# Instance generation, the two algorithms, the experiment harness, the CLI
-# parser and the parallel-for. gka_experiments is ported next.
+# Everything both binaries share: instance generation, the two algorithms,
+# the experiment harness, the CLI parser and the parallel-for.
 add_library(gka_core STATIC
     src/cli.c
     src/dantzig.c
@@ -45,3 +45,6 @@ endif()
 
 add_executable(gka_dantzig src/main.c)
 target_link_libraries(gka_dantzig PRIVATE gka_core)
+
+add_executable(gka_experiments src/experiments.c src/plot.c)
+target_link_libraries(gka_experiments PRIVATE gka_core)
