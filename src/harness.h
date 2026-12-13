@@ -31,9 +31,9 @@ double gka_error_percent(const struct gka_solve_outcome* res);
 
 // The grouping tolerance for one instance: when `rel_delta` is positive
 // (must be in (0,1)), that fraction of this instance's trimmed ratio spread;
-// otherwise the value derived from the same spread that yields roughly
-// nr_groups groups. Deriving either involves a sort, so callers do it once
-// per instance rather than once per repetition.
+// otherwise (NAN or not positive) the value derived from the same spread
+// that yields roughly nr_groups groups. Deriving either involves a sort, so
+// callers do it once per instance rather than once per repetition.
 int gka_resolve_delta(const struct gka_instance* inst, double rel_delta, int nr_groups,
                       double* delta, struct gka_error* err);
 

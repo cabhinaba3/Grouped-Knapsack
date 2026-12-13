@@ -1,3 +1,4 @@
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -20,7 +21,7 @@ struct config {
   const char* sweep_name;
   long long max_n;
   int nr_groups;
-  double delta;    // < 0 means "derive per instance from nr_groups"
+  double delta;    // NAN until given: derive per instance from nr_groups
   int nr_threads;  // 0 means "every hardware thread"
   struct gka_dist_names dist_names;
 };
@@ -63,7 +64,7 @@ static void build_options(struct config* cfg, struct gka_option_list* list) {
 static int validate(struct config* cfg, enum gka_sweep_shape* sweep, int** counts, int* nr_counts,
                     struct gka_error* err) {
   if (gka_require_positive("--num-groups", cfg->nr_groups, err) != 0) return -1;
-  if (cfg->delta > 0.0 && gka_require_in_open_interval("--delta", cfg->delta, 0.0, 1.0, err) != 0)
+  if (!isnan(cfg->delta) && gka_require_in_open_interval("--delta", cfg->delta, 0.0, 1.0, err) != 0)
     return -1;
   if (gka_resolve_distribution_flags(&cfg->dist_names, &cfg->opts, err) != 0) return -1;
   if (gka_parse_sweep_shape(cfg->sweep_name, sweep, err) != 0) return -1;
@@ -111,7 +112,7 @@ int main(int argc, char** argv) {
       .sweep_name = "dense",
       .max_n = GKA_DEFAULT_MAX_N,
       .nr_groups = 20,
-      .delta = -1.0,
+      .delta = NAN,
       .nr_threads = 0,
       .dist_names = {"uniform", "uniform", "uniform"},
   };

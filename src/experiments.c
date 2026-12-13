@@ -28,8 +28,8 @@ struct config {
   int nr_seeds;
   int nr_reps;
   int nr_groups;
-  // < 0 means "derive per instance from nr_groups"; otherwise a fraction in
-  // (0,1) of the instance's trimmed ratio spread.
+  // NAN until given, meaning "derive per instance from nr_groups"; otherwise
+  // a fraction in (0,1) of the instance's trimmed ratio spread.
   double delta;
   int sens_n;
   int nr_sens_points;
@@ -202,10 +202,10 @@ static int run_delta_sensitivity(const struct config* cfg, struct sens_series* s
                                  struct gka_error* err) {
   *series = (struct sens_series){0};
   // The per-instance deltas the batch derives are unused (this function sweeps
-  // its own delta values instead), so -1.0, the "derive from nr_groups"
-  // sentinel, is passed only to get valid instances back.
+  // its own delta values instead), so NAN, "derive from nr_groups", is passed
+  // only to get valid instances back.
   struct gka_instance_batch batch;
-  if (generate_seeds(cfg, cfg->sens_n, cfg->nr_sens_seeds, -1.0, &batch, err) != 0) return -1;
+  if (generate_seeds(cfg, cfg->sens_n, cfg->nr_sens_seeds, NAN, &batch, err) != 0) return -1;
 
   const size_t nr_points = (size_t)cfg->nr_sens_points;
   const size_t nr_seeds = (size_t)cfg->nr_sens_seeds;
@@ -373,7 +373,7 @@ static int validate(struct config* cfg, enum gka_sweep_shape* sweep, int** count
   if (gka_require_positive("--num-seeds", cfg->nr_seeds, err) != 0) return -1;
   if (gka_require_positive("--reps", cfg->nr_reps, err) != 0) return -1;
   if (gka_require_positive("--num-groups", cfg->nr_groups, err) != 0) return -1;
-  if (cfg->delta > 0.0 && gka_require_in_open_interval("--delta", cfg->delta, 0.0, 1.0, err) != 0)
+  if (!isnan(cfg->delta) && gka_require_in_open_interval("--delta", cfg->delta, 0.0, 1.0, err) != 0)
     return -1;
   if (gka_resolve_distribution_flags(&cfg->dist_names, &cfg->opts, err) != 0) return -1;
   if (gka_require_positive("--sensitivity-n", cfg->sens_n, err) != 0) return -1;
@@ -428,7 +428,7 @@ int main(int argc, char** argv) {
       .nr_seeds = 10,
       .nr_reps = 5,
       .nr_groups = 20,
-      .delta = -1.0,
+      .delta = NAN,
       .sens_n = 5000,
       .nr_sens_points = 25,
       .nr_sens_seeds = 5,
@@ -461,7 +461,7 @@ int main(int argc, char** argv) {
           "Sweep: %s, %d item counts up to %d; untimed work on %d thread(s), timed solves "
           "serial.\n",
           gka_sweep_shape_name(sweep), nr_counts, counts[nr_counts - 1], gka_active_threads());
-  if (cfg.delta > 0.0) {
+  if (!isnan(cfg.delta)) {
     fprintf(stderr,
             "Experiments 1-2: relative delta fixed at %g of the ratio spread "
             "(--num-groups ignored).\n",
