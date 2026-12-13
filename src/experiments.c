@@ -151,7 +151,7 @@ static int run_runtime_and_error(const struct config* cfg, const int* counts, si
     return gka_out_of_memory(err);
 
   printf("Experiment 1+2: runtime and error rate vs n\n");
-  printf("%-8s%-14s%-14s%-10s%-8s", "n", "dantzig_ms", "grouped_ms", "error_%", "avg_m\n");
+  printf("%-8s%-14s%-14s%-10s%s\n", "n", "dantzig_ms", "grouped_ms", "error_%", "avg_m");
 
   for (size_t idx = 0; idx < nr_counts; ++idx) {
     if (measure_item_count(cfg, counts[idx], idx, series, err) != 0) return -1;
@@ -240,7 +240,7 @@ static int run_delta_sensitivity(const struct config* cfg, struct sens_series* s
   }
 
   printf("\nExperiment 3: error rate vs delta (n=%d)\n", cfg->sens_n);
-  printf("%-14s%-12s%-10s", "delta", "avg_m", "error_%\n");
+  printf("%-14s%-12s%s\n", "delta", "avg_m", "error_%");
   for (size_t d = 0; d < nr_points; ++d) {
     printf("%-14g%-12g%-10g\n", series->deltas[d], series->group_counts[d], series->error_pct[d]);
   }
