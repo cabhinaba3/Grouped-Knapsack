@@ -66,7 +66,7 @@ static int validate_options(const struct gka_generate_options* opts, struct gka_
     return gka_fail(err, "data_generate: need 0 < w's lo <= hi");
   if (opts->u_spec.lo < 0.0 || opts->u_spec.hi > 1.0 || opts->u_spec.hi < opts->u_spec.lo)
     return gka_fail(err, "data_generate: need 0 <= u's lo <= hi <= 1");
-  if (opts->budget_ratio <= 0.0 || opts->budget_ratio >= 1.0)
+  if (!(opts->budget_ratio > 0.0 && opts->budget_ratio < 1.0))  // rejects NaN too
     return gka_fail(err, "data_generate: need 0 < budget_ratio < 1");
 
   if (validate_distribution("v", &opts->v_spec, err) != 0) return -1;

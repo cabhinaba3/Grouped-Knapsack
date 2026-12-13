@@ -19,7 +19,7 @@ enum gka_option_type {
   GKA_OPTION_INT,     // int
   GKA_OPTION_LLONG,   // long long
   GKA_OPTION_UINT64,  // uint64_t
-  GKA_OPTION_DOUBLE,  // double
+  GKA_OPTION_DOUBLE,  // double, finite
 };
 
 struct gka_option {

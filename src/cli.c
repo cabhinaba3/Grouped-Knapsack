@@ -4,6 +4,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <limits.h>
+#include <math.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -103,7 +104,7 @@ static bool convert_value(const struct gka_option* opt, const char* str) {
     }
     case GKA_OPTION_DOUBLE: {
       const double val = strtod(str, &end);
-      if (errno != 0 || *end != '\0') return false;
+      if (errno != 0 || *end != '\0' || !isfinite(val)) return false;
       *(double*)opt->dest = val;
       return true;
     }
