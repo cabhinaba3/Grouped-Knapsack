@@ -132,9 +132,9 @@ above `INT_MAX`.
 `--num-groups` when set.
 
 Each of $v_i$, $w_i$, $u_i$ is drawn independently and can be switched from
-the default `uniform` (over $[lo,hi]$, currently $[1,100]$ for $\frac{v}{w}$ and
+the default `uniform` (over $[lo,hi]$, currently $[1,100]$ for $v$ and $w$, and
 $[0,1]$ for $u$) to `normal`, via `--{v,w,u}-mean`/`--{v,w,u}-stddev`.
-A `normal` `draw outside `[lo,hi]` is rejected and redrawn (bounded retries)
+A `normal` draw outside `[lo,hi]` is rejected and redrawn (bounded retries)
 rather than clamped, so accepted values stay genuinely Gaussian-shaped
 within the range instead of piling up at an edge; too tight a `[lo,hi]`
 for the given mean/stddev raises a clear error instead of retrying forever.
